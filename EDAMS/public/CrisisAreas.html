@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crisis Areas - EDAMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script>
+        // ROUTE GUARD: Redirect to login if no token exists
+        if (!localStorage.getItem("access_token")) {
+            alert("Unauthorized access. Please log in.");
+            window.location.href = "login.html";
+        }
+    </script>
+
+    <style>
+        :root { --primary-blue: #3b82f6; --danger-red: #ef4444; --bg-gray: #f3f4f6; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; background: var(--bg-gray); min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background: var(--primary-blue); color: white; padding: 25px; display: flex; flex-direction: column; position: fixed; height: 100vh; }
+        .sidebar h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 40px; }
+        .sidebar a { color: white; text-decoration: none; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; transition: 0.3s; }
+        .sidebar a:hover, .sidebar a.active { background: var(--danger-red); }
+        .logout-btn { margin-top: auto; background: rgba(255,255,255,0.1); }
+
+        /* Content */
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .header { margin-bottom: 35px; }
+        .header h1 { font-size: 28px; color: #111827; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px; }
+        .crisis-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+        .card-body { padding: 25px; }
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .critical { background: #fee2e2; color: #dc2626; }
+        .warning { background: #fef3c7; color: #d97706; }
+        .card-body h3 { margin: 15px 0 10px; font-size: 20px; color: #111827; }
+        .card-body p { color: #4b5563; line-height: 1.6; font-size: 14px; margin-bottom: 20px; }
+        .action-btn { display: block; width: 100%; text-align: center; background: var(--primary-blue); color: white; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: 0.3s; }
+        .action-btn:hover { background: #2563eb; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>EDAMS</h2>
+        <a href="UserDashboard.html"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="CrisisAreas.html" class="active"><i class="fas fa-map-marker-alt"></i> Crisis Areas</a>
+        <a href="AidReports.html"><i class="fas fa-chart-bar"></i> Aid Reports</a>
+        <a href="DisasterResponse.html"><i class="fas fa-biohazard"></i> Response</a>
+        <a href="login.html" class="logout-btn" onclick="localStorage.clear()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Active Crisis Zones</h1>
+            <p>Priority areas requiring immediate humanitarian intervention.</p>
+        </div>
+
+        <div class="grid">
+            <div class="crisis-card">
+                <div class="card-body">
+                    <span class="badge critical">Critical Severity</span>
+                    <h3>Gaza Strip (Central)</h3>
+                    <p>Current Situation: 80% infrastructure damage. Immediate need for desalination units and surgical kits.</p>
+                    <a href="Donate.html" class="action-btn">Donate for Gaza</a>
+                </div>
+            </div>
+            <div class="crisis-card">
+                <div class="card-body">
+                    <span class="badge warning">Moderate Severity</span>
+                    <h3>West Bank (Northern)</h3>
+                    <p>Current Situation: Increasing displacement. Urgent need for mobile shelters and educational supplies.</p>
+                    <a href="Donate.html" class="action-btn">Send Relief</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

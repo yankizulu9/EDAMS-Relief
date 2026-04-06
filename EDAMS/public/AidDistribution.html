@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aid Distribution - EDAMS Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        const token = localStorage.getItem("access_token");
+        
+        // Basic security check
+        if (!token) {
+            window.location.href = "login.html";
+        }
+
+        async function loadAidData() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/admin/aid-distribution', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch distribution data");
+                }
+
+                const data = await response.json();
+                const tbody = document.getElementById('aidTableBody');
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 20px;">No successful transactions found.</td></tr>`;
+                } else {
+                    tbody.innerHTML = data.map(payment => `
+                        <tr>
+                            <td><strong>${payment.transaction_id || 'N/A'}</strong></td>
+                            <td>KES ${payment.amount}</td>
+                            <td>${payment.phone}</td>
+                            <td>${payment.date}</td>
+                            <td><span class="status-badge">Disbursed</span></td>
+                        </tr>
+                    `).join('');
+                }
+
+                // REFRESH LOGIC: Wait 30 seconds then run this function again
+                setTimeout(loadAidData, 30000);
+
+            } catch (err) {
+                console.error("Error loading aid data:", err);
+                // Try again in 30 seconds even if there was an error
+                setTimeout(loadAidData, 30000);
+            }
+        }
+
+        window.onload = loadAidData;
+    </script>
+    <style>
+        :root { --admin-blue: #1e293b; --accent-blue: #3b82f6; --success-green: #10b981; --bg-gray: #f8fafc; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; background: var(--bg-gray); min-height: 100vh; }
+        .sidebar { width: 260px; background: var(--admin-blue); color: white; padding: 25px; position: fixed; height: 100vh; }
+        .sidebar h2 { color: var(--accent-blue); margin-bottom: 40px; }
+        .sidebar a { color: #94a3b8; text-decoration: none; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; transition: 0.3s; }
+        .sidebar a:hover { background: rgba(255,255,255,0.05); color: white; }
+        .sidebar a.active { background: rgba(255,255,255,0.1); color: white; border-left: 4px solid var(--accent-blue); }
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .table-container { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f1f5f9; padding: 15px; font-size: 13px; text-align: left; text-transform: uppercase; color: #64748b; letter-spacing: 0.05em; }
+        td { padding: 15px; border-top: 1px solid #f1f5f9; font-size: 14px; color: #1e293b; }
+        tr:hover { background: #f8fafc; }
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; background: #d1fae5; color: #065f46; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>EDAMS Admin</h2>
+        <a href="AdminDashboard.html"><i class="fas fa-users-cog"></i> User Approvals</a>
+        <a href="SystemLogs.html"><i class="fas fa-chart-line"></i> System Logs</a>
+        <a href="AidDistribution.html" class="active"><i class="fas fa-database"></i> Aid Distribution</a>
+    </div>
+    <div class="main-content">
+        <h1>Aid Distribution Tracking</h1>
+        <p style="color: #64748b; margin-bottom: 30px;">Real-time view of successful M-Pesa disbursements. (Auto-updates every 30s)</p>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>Transaction ID</th><th>Amount</th><th>Phone</th><th>Date</th><th>Status</th></tr>
+                </thead>
+                <tbody id="aidTableBody">
+                    <tr><td colspan="5" style="text-align: center; padding: 20px;">Fetching distribution records...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

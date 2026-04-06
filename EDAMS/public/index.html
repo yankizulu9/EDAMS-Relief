@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EDAMS</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: #f4f4f4;
+      line-height: 1.6;
+      color: #1f2937;
+    }
+
+    /* ================= PROJECT GRID ================= */
+    .projects-grid {
+      padding: 50px 1%;
+      background: #f4f4f4;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 260px 260px;
+      gap: 16px;
+    }
+
+    .grid-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      cursor: pointer;
+      background: #000;
+    }
+
+    .grid-item.large {
+      grid-row: span 2;
+    }
+
+    .grid-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .grid-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .overlay {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0));
+      color: #fff;
+    }
+
+    .overlay small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.6px;
+      opacity: 0.9;
+    }
+
+    .overlay h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    /* ================= EXPLORE PROJECTS BAR ================= */
+    .explore-bar {
+      background: #ece8e2;
+      padding: 14px 10%;
+      border-top: 1px solid #ddd;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .explore-bar ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .explore-bar li {
+      font-weight: 600;
+      color: #1f2937;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .explore-bar li span {
+      font-weight: 500;
+      letter-spacing: 0.6px;
+      font-size: 0.75rem;
+      opacity: 0.7;
+      margin-right: 8px;
+    }
+
+    .explore-bar li:last-child {
+      margin-left: auto;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* ================= INFO SECTION ================= */
+    .info-section {
+      background: #fff;
+      padding: 70px 10%;
+      text-align: center;
+    }
+
+    .info-section p {
+      max-width: 820px;
+      margin: 0 auto 34px;
+      font-size: 1.05rem;
+      font-weight: 400;
+      line-height: 1.7;
+      color: #374151;
+    }
+
+    .info-section strong {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .learn-more-btn {
+      display: inline-block;
+      background: #9bb5c6;
+      color: #fff;
+      padding: 12px 30px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background 0.3s ease;
+    }
+
+    .learn-more-btn:hover {
+      background: #7f9faf;
+    }
+
+    /* ================= FOOTER STYLES ================= */
+   .footer {
+    margin-top: 290px !important;
+    background: white;
+    padding: 40px 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+.footer-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+}
+
+    .footer-left, .footer-center, .footer-right {
+        flex: 1;
+        min-width: 200px;
+    }
+    .footer-column {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .crisis-watch {
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    .footer a {
+        text-decoration: none;
+        color: #1f2937;
+        font-size: 0.9rem;
+    }
+    .footer-center h4, .footer-right h4 {
+        margin-bottom: 10px;
+    }
+    .donut-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .donut {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: conic-gradient(
+            yellow 0 87%,
+            black 87% 94%,
+            grey 94% 100%
+        );
+    }
+    .legend div {
+        font-size: 0.8rem;
+        margin-bottom: 4px;
+    }
+    .legend span {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 4px;
+    }
+    .yellow { background: yellow; }
+    .black { background: black; }
+    .grey { background: grey; }
+    .donate-btn {
+        margin-top: 10px;
+        padding: 8px 14px;
+        background: #9bb5c6;
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: transform 0.2s;
+    }
+    .donate-btn:active {
+        transform: scale(0.95);
+    }
+    .social-icons i {
+        margin-right: 8px;
+        cursor: pointer;
+    }
+    .subscribe {
+        font-weight: 600;
+        cursor: pointer;
+        color: #1f2937;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="navbar"></div>
+
+  <section class="projects-grid">
+  <div class="grid-container">
+
+    <a href="fund.html?id=1" class="grid-item large">
+      <img src="Assets/kidsscraed.webp" alt="">
+      <div class="overlay">
+        <small>GAZA</small>
+        <h3>Emergency Relief & Aid Coordination</h3>
+      </div>
+    </a>
+
+    <a href="fund.html?id=4" class="grid-item">
+      <img src="Assets/woman2.jpg" alt="">
+      <div class="overlay">
+        <small>GAZA STRIP</small>
+        <h3>Food, Water & Medical Aid</h3>
+      </div>
+    </a>
+ <a href="fund.html?id=2" class="grid-item">
+      <img src="Assets/saveus.jpeg" alt="">
+      <div class="overlay">
+        <small>GAZA STRIP</small>
+        <h3>Food, Water & Medical Aid</h3>
+      </div>
+    </a>
+     <a href="fund.html?id=2" class="grid-item">
+      <img src="Assets/woman.jpg" alt="">
+      <div class="overlay">
+        <small>GAZA STRIP</small>
+        <h3>Food, Water & Medical Aid</h3>
+      </div>
+    </a>
+    <a href="fund.html?id=3" class="grid-item">
+      <img src="Assets/scared.webp" alt="">
+      <div class="overlay">
+        <small>PALESTINE</small>
+        <h3>Support Displaced Families</h3>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+  <div class="explore-bar">
+    <ul>
+      <li><span>EXPLORE PROJECTS:</span></li>
+      <li>Featured</li>
+      <li>Newest</li>
+      <li>Nearly Funded</li>
+      <li>Child Protection</li>
+      <li>Disaster Response</li>
+      <li>Education</li>
+      <li>Climate Action</li>
+      <li>Food Security</li>
+      <li>Gender Equality</li>
+      <li>Physical Health</li>
+      <li>SEE ALL ›</li>
+    </ul>
+  </div>
+
+  <section class="info-section">
+    <p>
+    The humanitarian crisis in Gaza has turned everyday life into a struggle for survival.
+Families face shortages of food, medicine, clean water, and shelter, while aid meant to
+help them is often delayed, fragmented, or lost due to poor coordination and lack of
+transparency.
+
+This platform is inspired by the Emergency Donation and Aid Management System (EDAMS) —
+a digital approach designed to connect donors, aid organizations, and
+administrators under one transparent system.
+By tracking donations, coordinating distribution, and reporting aid delivery in real time,
+the system ensures that every contribution reaches the people who need it most.
+    </p>
+
+<a href="javascript:void(0)" class="learn-more-btn" id="learnMoreBtn">Learn More</a>
+
+<section id="why-edams" class="learn-more-section" style="display: none;">
+  <div class="learn-more-card">
+    <h2>Why This System Matters</h2>
+    <p>
+      Despite global generosity, humanitarian aid often fails to reach its destination
+      on time. Donations are delayed, misallocated, or lost due to poor coordination
+      and lack of transparency.
+    </p>
+    <p>
+      <strong>EDAMS</strong> was designed to solve this problem by centralizing donation
+      records, coordinating aid distribution, and providing clear visibility into how
+      resources are used — ensuring that help reaches the right people, when it matters
+      most.
+    </p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-left">
+      <div class="footer-column">
+        <div class="crisis-watch">
+          <i class="fa-solid fa-triangle-exclamation"></i> Crisis Watch
+        </div>
+        <a href="#">Who We Are</a>
+        <a href="#">Where We Work</a>
+        <a href="#">What We Do</a>
+        <a href="#">How To Help</a>
+        <a href="#">Latest</a>
+      </div>
+    </div>
+    
+    <div class="footer-center">
+      <h4>Our efficiency</h4>
+      <div class="donut-wrapper">
+        <div class="donut"></div>
+        <div class="legend">
+          <div><span class="yellow"></span> <strong>87%</strong> Program services</div>
+          <div><span class="black"></span> <strong>7%</strong> Management and general</div>
+          <div><span class="grey"></span> <strong>6%</strong> Fundraising</div>
+        </div>
+      </div>
+      <button class="donate-btn" id="mainDonateBtn">
+        Donate Now <i class="fa-regular fa-heart"></i>
+      </button>
+    </div>
+
+    <div class="footer-right">
+      <h4>Join our mailing list</h4>
+      <p>
+        Get the latest news about our programs.
+        <span class="subscribe">Subscribe</span>
+      </p>
+      <div class="social-icons">
+        <i class="fa-brands fa-facebook-f"></i>
+        <i class="fa-brands fa-instagram"></i>
+        <i class="fa-brands fa-youtube"></i>
+        <i class="fa-brands fa-tiktok"></i>
+        <i class="fa-brands fa-linkedin-in"></i>
+        <i class="fa-brands fa-x-twitter"></i>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 1. LEARN MORE TOGGLE
+  const learnMoreBtn = document.getElementById('learnMoreBtn');
+  const learnMoreSection = document.getElementById('why-edams');
+
+  learnMoreBtn.addEventListener('click', () => {
+    if (learnMoreSection.style.display === 'none') {
+      learnMoreSection.style.display = 'block';
+      learnMoreBtn.textContent = 'Show Less';
+    } else {
+      learnMoreSection.style.display = 'none';
+      learnMoreBtn.textContent = 'Learn More';
+    }
+  });
+
+  // 2. M-PESA STK PUSH TRIGGER
+  const donateBtn = document.getElementById('mainDonateBtn');
+
+  donateBtn.addEventListener('click', async () => {
+    // Check if token exists in localStorage
+    const token = localStorage.getItem('access_token');
+    
+    if (!token) {
+        alert("Please log in first to make a donation.");
+        window.location.href = "Login.html"; // Adjust if your login page name is different
+        return;
+    }
+
+    donateBtn.textContent = "Processing...";
+    donateBtn.disabled = true;
+
+    try {
+        const response = await fetch('http://127.0.0.1:5000/payment/stkpush', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                amount: "1",
+                phone_number: "254708374149" // Test number
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            alert("M-Pesa Prompt Sent! Check your phone.");
+            console.log("Success:", data);
+        } else {
+            alert("Payment failed: " + (data.message || "Unknown error"));
+            console.error("Error:", data);
+        }
+    } catch (error) {
+        alert("Network error. Is your Flask server running?");
+        console.error("Fetch error:", error);
+    } finally {
+        donateBtn.textContent = "Donate Now";
+        donateBtn.disabled = false;
+    }
+  });
+
+  // 3. NAVBAR FETCH
+  fetch("Navbar.html")
+    .then(res => res.text())
+    .then(data => {
+      document.getElementById("navbar").innerHTML = data;
+      const hamburger = document.querySelector('#navbar .hamburger');
+      const nav = document.querySelector('#navbar .nav');
+      const actions = document.querySelector('#navbar .nav-actions');
+
+      if (hamburger && nav && actions) {
+        hamburger.addEventListener('click', () => {
+          hamburger.classList.toggle('active');
+          nav.classList.toggle('show');
+          actions.classList.toggle('show');
+        });
+      }
+    })
+    .catch(err => console.error("Navbar failed to load:", err));
+</script>
+
+</body>
+</html>

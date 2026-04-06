@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Disaster Response - EDAMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script>
+        if (!localStorage.getItem("access_token")) {
+            window.location.href = "login.html";
+        }
+    </script>
+
+    <style>
+        :root { --primary-blue: #3b82f6; --danger-red: #ef4444; --bg-gray: #f3f4f6; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; background: var(--bg-gray); min-height: 100vh; }
+        .sidebar { width: 260px; background: var(--primary-blue); color: white; padding: 25px; display: flex; flex-direction: column; position: fixed; height: 100vh; }
+        .sidebar a.active { background: #ef4444; }
+        .logout-btn { margin-top: auto; background: rgba(255,255,255,0.1); }
+
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .alert-bar { background: #fee2e2; border-left: 6px solid var(--danger-red); padding: 25px; border-radius: 12px; margin-bottom: 35px; display: flex; align-items: center; gap: 20px; }
+        .alert-bar i { font-size: 32px; color: var(--danger-red); }
+        
+        .protocol-box { background: white; border-radius: 20px; padding: 35px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .step { display: flex; gap: 25px; margin-bottom: 30px; position: relative; }
+        .step:not(:last-child)::after { content: ''; position: absolute; left: 20px; top: 45px; height: 30px; width: 2px; background: #e5e7eb; }
+        .step-icon { width: 42px; height: 42px; background: var(--primary-blue); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+        .step-text h4 { margin-bottom: 5px; color: #111827; }
+        .step-text p { color: #6b7280; font-size: 14px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>EDAMS</h2>
+        <a href="UserDashboard.html"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="CrisisAreas.html"><i class="fas fa-map-marker-alt"></i> Crisis Areas</a>
+        <a href="AidReports.html"><i class="fas fa-chart-bar"></i> Aid Reports</a>
+        <a href="DisasterResponse.html" class="active"><i class="fas fa-biohazard"></i> Response</a>
+        <a href="login.html" class="logout-btn" onclick="localStorage.clear()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="alert-bar">
+            <i class="fas fa-shield-virus"></i>
+            <div>
+                <h3 style="color:#991b1b">Emergency Mode: ACTIVE</h3>
+                <p style="color:#b91c1c">Regional coordination teams are currently managing 4 high-priority incidents.</p>
+            </div>
+        </div>
+
+        <div class="protocol-box">
+            <h2>Active Protocols</h2><br><br>
+            <div class="step">
+                <div class="step-icon">1</div>
+                <div class="step-text"><h4>Situation Awareness</h4><p>Data from Crisis Areas is cross-referenced with volunteer geolocation in real-time.</p></div>
+            </div>
+            <div class="step">
+                <div class="step-icon">2</div>
+                <div class="step-text"><h4>Rapid Deployment</h4><p>First responders are dispatched within 15 minutes of status confirmation.</p></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

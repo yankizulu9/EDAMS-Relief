@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipient Dashboard - EDAMS</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; display: flex; }
+        .sidebar { width: 250px; background: #2c3e50; color: white; height: 100vh; padding: 20px; position: fixed; }
+        .main-content { flex: 1; padding: 40px; margin-left: 290px; }
+        .stats-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+        .form-section { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 600px; }
+        h1, h2 { color: #333; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .btn-primary { background: #3498db; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px; transition: background 0.3s; }
+        .btn-primary:hover { background: #2980b9; }
+        nav p { padding: 10px; border-radius: 5px; transition: background 0.2s; }
+        nav p:hover { background: #74b648; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>EDAMS</h2>
+        <p>Recipient Portal</p>
+        <hr>
+        <nav>
+            <p style="cursor:pointer" onclick="location.href='index.html'">Home</p>
+            <p style="color: #e74c3c; cursor:pointer; font-weight: bold;" onclick="logout()">Logout</p>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <h1>Welcome to your Aid Dashboard</h1>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3>Request Status</h3>
+                <p id="status-text" style="color: #e67e22; font-weight: bold;">Checking...</p>
+            </div>
+            <div class="stat-card">
+                <h3>Location</h3>
+                <p id="loc-text">--</p>
+            </div>
+            <div class="stat-card">
+                <h3>Family Size</h3>
+                <p id="kids-text">--</p>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Update Your Aid Request</h2>
+            <form id="aidForm">
+                <label>Current City (Gaza/West Bank)</label>
+                <select id="city" required>
+                    <option value="" disabled selected>Select your location</option>
+                    <option value="Rafah">Rafah</option>
+                    <option value="Gaza City">Gaza City</option>
+                    <option value="Khan Yunis">Khan Yunis</option>
+                    <option value="West Bank">West Bank (General)</option>
+                </select>
+
+                <label>Number of Kids</label>
+                <input type="number" id="kids" placeholder="0" min="0" required>
+
+                <label>Most Urgent Need</label>
+                <select id="need" required>
+                    <option value="" disabled selected>What do you need most?</option>
+                    <option value="Food">Food / Water</option>
+                    <option value="Medical">Medical Supplies</option>
+                    <option value="Shelter">Shelter / Tents</option>
+                </select>
+
+                <button type="submit" class="btn-primary">Save Details</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = "http://127.0.0.1:5000";
+        const token = localStorage.getItem('access_token');
+
+        // Security Check: Redirect if not logged in
+        if (!token) {
+            window.location.href = "login.html";
+        }
+
+        // 1. DYNAMIC LOADING: Fetch existing profile data on load
+        async function loadProfile() {
+            try {
+                const resp = await fetch(`${BASE_URL}/auth/recipient-profile`, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (resp.ok) {
+                    const data = await resp.json();
+                    
+                    // Update Stats Cards
+                    document.getElementById('status-text').innerText = "Submitted";
+                    document.getElementById('status-text').style.color = "#27ae60"; // Green
+                    document.getElementById('loc-text').innerText = data.city || "Not Set";
+                    document.getElementById('kids-text').innerText = data.number_of_kids || "0";
+
+                    // Pre-fill Form
+                    if(data.city) document.getElementById('city').value = data.city;
+                    if(data.number_of_kids !== undefined) document.getElementById('kids').value = data.number_of_kids;
+                    if(data.urgent_need) document.getElementById('need').value = data.urgent_need;
+                } else {
+                    // Profile doesn't exist yet
+                    document.getElementById('status-text').innerText = "Not Submitted";
+                    document.getElementById('status-text').style.color = "#e67e22"; // Orange
+                }
+            } catch (err) {
+                console.error("Error loading profile:", err);
+                document.getElementById('status-text').innerText = "Error Loading";
+            }
+        }
+
+        // 2. FORM SUBMISSION: Handle updates
+        document.getElementById('aidForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const payload = {
+                city: document.getElementById('city').value,
+                number_of_kids: parseInt(document.getElementById('kids').value),
+                urgent_need: document.getElementById('need').value,
+                gender: "Unspecified" 
+            };
+
+            try {
+                const resp = await fetch(`${BASE_URL}/auth/recipient-profile`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (resp.ok) {
+                    alert("Information updated successfully!");
+                    loadProfile(); // Refresh stats without full page reload
+                } else {
+                    const errorData = await resp.json();
+                    alert(errorData.message || "Failed to update information.");
+                }
+            } catch (err) {
+                console.error("Submission error:", err);
+                alert("Connection error. Please check if your backend is running.");
+            }
+        });
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "login.html";
+        }
+
+        // Initialize dashboard
+        window.onload = loadProfile;
+    </script>
+</body>
+</html>

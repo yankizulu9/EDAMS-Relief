@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Logs - EDAMS Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        const token = localStorage.getItem("access_token");
+
+        async function loadLogs() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/admin/logs', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch logs");
+                }
+
+                const data = await response.json();
+                const tbody = document.getElementById('logsTableBody');
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 20px;">No logs recorded yet.</td></tr>`;
+                } else {
+                    tbody.innerHTML = data.map(log => `
+                        <tr>
+                            <td><i class="fas fa-sign-in-alt" style="color: #10b981;"></i></td>
+                            <td><strong>${log.username}</strong></td>
+                            <td>${log.event}</td>
+                            <td>${log.time}</td>
+                        </tr>
+                    `).join('');
+                }
+
+                // REFRESH LOGIC: Wait 30 seconds then run this function again
+                setTimeout(loadLogs, 30000);
+
+            } catch (err) { 
+                console.error("Error loading logs:", err); 
+                // Still attempt to refresh even if it fails (e.g., server was temporarily down)
+                setTimeout(loadLogs, 30000);
+            }
+        }
+
+        window.onload = loadLogs;
+    </script>
+    <style>
+        :root { --admin-blue: #1e293b; --accent-blue: #3b82f6; --bg-gray: #f8fafc; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; background: var(--bg-gray); min-height: 100vh; }
+        .sidebar { width: 260px; background: var(--admin-blue); color: white; padding: 25px; position: fixed; height: 100vh; }
+        .sidebar h2 { color: var(--accent-blue); margin-bottom: 40px; }
+        .sidebar a { color: #94a3b8; text-decoration: none; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+        .sidebar a:hover { background: rgba(255,255,255,0.05); color: white; }
+        .sidebar a.active { background: rgba(255,255,255,0.1); color: white; border-left: 4px solid var(--accent-blue); }
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .table-container { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f1f5f9; padding: 15px; text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
+        td { padding: 15px; border-top: 1px solid #f1f5f9; font-size: 14px; color: #1e293b; }
+        tr:hover { background: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>EDAMS Admin</h2>
+        <a href="AdminDashboard.html"><i class="fas fa-users-cog"></i> User Approvals</a>
+        <a href="SystemLogs.html" class="active"><i class="fas fa-chart-line"></i> System Logs</a>
+        <a href="AidDistribution.html"><i class="fas fa-database"></i> Aid Distribution</a>
+    </div>
+    <div class="main-content">
+        <h1>Security & Access Logs</h1>
+        <p style="color: #64748b; margin-bottom: 30px;">Audit trail of user activity and system entries. (Auto-updates every 30s)</p>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>Type</th><th>User</th><th>Action</th><th>Timestamp</th></tr>
+                </thead>
+                <tbody id="logsTableBody">
+                    <tr><td colspan="4" style="text-align: center; padding: 20px;">Loading logs...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

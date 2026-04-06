@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Dashboard - EDAMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script>
+        // ROUTE GUARD: Ensure only Volunteers can access
+        const token = localStorage.getItem("access_token");
+        const role = localStorage.getItem("user_role");
+        
+        if (!token || role !== "Volunteer") {
+            alert("Unauthorized access. Volunteers only.");
+            window.location.href = "login.html";
+        }
+
+        // Operational Status Toggle
+        function toggleStatus() {
+            const statusBtn = document.getElementById('statusToggle');
+            const statusText = document.getElementById('statusText');
+            if (statusBtn.innerText === "Set Active") {
+                statusBtn.innerText = "Set Off-Duty";
+                statusBtn.style.background = "#ef4444";
+                statusText.innerText = "Operational status: Active";
+                statusText.style.color = "#10b981";
+            } else {
+                statusBtn.innerText = "Set Active";
+                statusBtn.style.background = "#10b981";
+                statusText.innerText = "Operational status: Off-Duty";
+                statusText.style.color = "#6b7280";
+            }
+        }
+
+        // FETCH TASKS FROM DATABASE
+        async function loadTasks() {
+            const taskContainer = document.getElementById('taskContainer');
+            const counter = document.getElementById('compCount');
+            const assignedCounter = document.getElementById('assignedCount');
+            
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/tasks', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const tasks = await response.json();
+
+                let completedCount = 0;
+                taskContainer.innerHTML = '<h3>Active Assignments</h3><br>';
+
+                tasks.forEach(task => {
+                    if (task.is_completed) completedCount++;
+
+                    taskContainer.innerHTML += `
+                        <div class="task-item" id="task-${task.id}" style="${task.is_completed ? 'opacity:0.5; background:#f9fafb;' : ''}">
+                            <div class="task-info">
+                                <h5>${task.title}</h5>
+                                <p>${task.description}</p>
+                            </div>
+                            <button onclick="completeTask(${task.id})" 
+                                    class="status-badge-btn" 
+                                    ${task.is_completed ? 'disabled' : ''}
+                                    style="${task.is_completed ? 'background:#d1d5db; color:#6b7280; cursor:default; border-color:#9ca3af;' : ''}">
+                                ${task.is_completed ? '✅ Completed' : 'Mark Complete'}
+                            </button>
+                        </div>`;
+                });
+
+                // Update Stat Cards with real data
+                counter.innerText = completedCount;
+                assignedCounter.innerText = tasks.length;
+
+            } catch (err) {
+                console.error("Failed to load tasks:", err);
+                taskContainer.innerHTML = "<p style='color:red;'>Error loading tasks. Is the server running?</p>";
+            }
+        }
+
+        // SAVE COMPLETION TO DATABASE
+        async function completeTask(id) {
+            try {
+                const response = await fetch(`http://127.0.0.1:5000/api/tasks/${id}/complete`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    // Success! Reload tasks to refresh the UI and counters
+                    loadTasks();
+                } else {
+                    alert("Failed to update task status.");
+                }
+            } catch (err) {
+                console.error("Error updating task:", err);
+            }
+        }
+
+        window.onload = loadTasks;
+    </script>
+
+    <style>
+        :root { --primary-blue: #3b82f6; --volunteer-green: #10b981; --bg-gray: #f3f4f6; --danger-red: #ef4444; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; background: var(--bg-gray); min-height: 100vh; }
+        
+        .sidebar { width: 260px; background: var(--primary-blue); color: white; padding: 25px; display: flex; flex-direction: column; position: fixed; height: 100vh; }
+        .sidebar h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 40px; }
+        .sidebar a { color: white; text-decoration: none; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; transition: 0.3s; }
+        .sidebar a.active { background: var(--volunteer-green); }
+        .logout-btn { margin-top: auto; background: rgba(255,255,255,0.1); }
+
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        #statusToggle { padding: 10px 20px; border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: 600; background: var(--danger-red); transition: 0.3s; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+        .stat-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); border-bottom: 4px solid var(--volunteer-green); transition: 0.3s; }
+        .stat-card h4 { color: #6b7280; font-size: 13px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-card p { font-size: 28px; font-weight: 800; color: #111827; transition: 0.3s ease; }
+
+        .task-list { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); min-height: 200px; }
+        .task-item { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #f3f4f6; transition: 0.4s ease; border-radius: 8px; }
+        .task-info h5 { color: #1f2937; margin-bottom: 4px; font-size: 16px; }
+        .task-info p { font-size: 13px; color: #6b7280; }
+        
+        .status-badge-btn { padding: 8px 18px; border-radius: 8px; font-size: 12px; font-weight: 700; background: #ecfdf5; color: #059669; border: 1px solid #059669; cursor: pointer; transition: 0.2s; }
+        .status-badge-btn:hover:not(:disabled) { background: #059669; color: white; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>EDAMS</h2>
+        <a href="VolunteerDashboard.html" class="active"><i class="fas fa-clipboard-list"></i> My Tasks</a>
+        <a href="CrisisAreas.html"><i class="fas fa-map-marker-alt"></i> Area Check</a>
+        <a href="DisasterResponse.html"><i class="fas fa-ambulance"></i> Response</a>
+        <a href="login.html" class="logout-btn" onclick="localStorage.clear()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="dash-header">
+            <div>
+                <h1>Volunteer Dashboard</h1>
+                <p id="statusText" style="color: #10b981; font-weight: 600;">Operational status: Active</p>
+            </div>
+            <button id="statusToggle" onclick="toggleStatus()">Set Off-Duty</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><h4>Tasks Assigned</h4><p id="assignedCount">0</p></div>
+            <div class="stat-card"><h4>Completed Today</h4><p id="compCount">0</p></div>
+            <div class="stat-card"><h4>Assigned Region</h4><p>Central</p></div>
+        </div>
+
+        <div class="task-list" id="taskContainer">
+            </div>
+    </div>
+</body>
+</html>

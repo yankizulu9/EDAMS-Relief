@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donation Summary Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+  }
+
+  body {
+    display: flex;
+    min-height: 100vh;
+    background: #f0f2f5;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 250px;
+    background: #2b81e4;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+    min-height: 100vh;
+    position: fixed;
+  }
+
+  .sidebar a {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    margin-bottom: 10px;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.3s;
+  }
+
+  .sidebar a:hover {
+    background: #FF3E3E;
+  }
+
+  .sidebar a.active {
+    background-color: #ff4d4d;
+    color: white;
+    font-weight: bold;
+    border-left: 5px solid #fff;
+  }
+
+  .sidebar a .icon {
+    margin-right: 10px;
+    font-size: 1.2rem;
+  }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    padding: 40px;
+    margin-left: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .main h1 {
+    font-size: 1.8rem;
+    margin-bottom: 25px;
+    text-align: center;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Metrics container */
+  .metrics-container {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 1000px;
+    width: 100%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .metric-card {
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .metric-title {
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    font-weight: 600;
+    opacity: 0.8;
+  }
+
+  .metric-value {
+    font-size: 1.6rem;
+    font-weight: bold;
+  }
+
+  .total-payable { background: #FFE8E7; color: #FF6247; }
+  .total-paid { background: #E8FFE8; color: #4CAF50; }
+  .other-fees { background: #FFF7E8; color: #FFB74D; }
+
+  /* History Table Section */
+  .history-container {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 1000px;
+    width: 100%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  .history-container h2 {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    color: #2c3e50;
+    border-left: 4px solid #2b81e4;
+    padding-left: 10px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    background: #f8f9fa;
+    padding: 12px;
+    color: #7f8c8d;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #f1f1f1;
+    font-size: 0.95rem;
+    color: #34495e;
+  }
+
+  .status-badge {
+    background: #d4edda;
+    color: #155724;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+  }
+
+  .error { color: #e74c3c; margin-top: 12px; text-align: center; font-weight: bold; }
+
+  /* Responsive */
+  @media(max-width: 768px) {
+    .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; overflow-x: auto; }
+    .main { margin-left: 0; padding: 20px; }
+    .metrics-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <a href="UserDashboard.html"><span class="icon">&#128200;</span> Dashboard</a>
+  <a href="index.html"><span class="icon">&#8962;</span> Home</a>
+  <a href="Donate.html"><span class="icon">&#128218;</span> Donate</a>
+  <a href="CrisisAreas.html"><span class="icon">&#128181;</span> Crisis Areas</a>
+  <a href="AidReports.html"><span class="icon">&#128202;</span> Aid Reports</a>
+  <a href="DisasterResponse.html"><span class="icon">&#127979;</span> Disaster Response</a>
+  <a href="#" onclick="logout()" style="margin-top: auto; color: #ffcccc;"><span class="icon">&#128682;</span> Logout</a>
+</div>
+
+<div class="main">
+  <h1>Welcome to EDAMS Donation Dashboard</h1>
+
+  <div class="metrics-container">
+    <div class="metrics-grid">
+      <div class="metric-card total-payable">
+        <div class="metric-title">Lifetime Impact</div>
+        <div class="metric-value" id="totalImpact">0 Lives</div>
+      </div>
+      <div class="metric-card total-paid">
+        <div class="metric-title">Total Donated</div>
+        <div class="metric-value" id="totalPaid">ksh 0</div>
+      </div>
+      <div class="metric-card other-fees">
+        <div class="metric-title">Confirmed Transactions</div>
+        <div class="metric-value" id="txCount">0</div>
+      </div>
+    </div>
+    <div id="error" class="error"></div>
+  </div>
+
+  <div class="history-container">
+    <h2>Recent Donation History</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Date & Time</th>
+                <th>Transaction ID</th>
+                <th>Amount (KES)</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="history-table-body">
+            <tr>
+                <td colspan="4" style="text-align: center;">Loading history...</td>
+            </tr>
+        </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const token = localStorage.getItem('access_token');
+  const API_BASE = 'http://127.0.0.1:5000';
+
+  // Redirect if not logged in
+  if (!token) {
+    window.location.href = 'login.html';
+  }
+
+  async function loadDashboardData() {
+    try {
+      // Fetch History from the new endpoint we added to app.py
+      const response = await axios.get(`${API_BASE}/payment/history`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      const history = response.data;
+      const tableBody = document.getElementById('history-table-body');
+      tableBody.innerHTML = ''; // Clear loading
+
+      let totalAmount = 0;
+
+      if (history.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No donations found.</td></tr>';
+      } else {
+        history.forEach(item => {
+          totalAmount += item.amount;
+          const row = `
+            <tr>
+              <td>${item.date}</td>
+              <td style="font-family: monospace; color: #7f8c8d;">${item.transaction_id}</td>
+              <td style="font-weight: bold;">${item.amount.toLocaleString()}</td>
+              <td><span class="status-badge">${item.status}</span></td>
+            </tr>
+          `;
+          tableBody.innerHTML += row;
+        });
+      }
+
+      // Update Metrics
+      document.getElementById('totalPaid').textContent = `ksh ${totalAmount.toLocaleString()}`;
+      document.getElementById('txCount').textContent = history.length;
+      // Simple logic: say 1000 ksh helps 1 person (just for dashboard visual impact)
+      document.getElementById('totalImpact').textContent = `${Math.floor(totalAmount/1000)} Lives`;
+
+    } catch (err) {
+      console.error('Dashboard Error:', err);
+      document.getElementById('error').textContent = 'Failed to load dashboard data. Ensure backend is running.';
+    }
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "login.html";
+  }
+
+  // Sidebar active link logic
+  document.addEventListener("DOMContentLoaded", () => {
+    const currentPage = window.location.pathname.split("/").pop();
+    const navLinks = document.querySelectorAll('.sidebar a');
+    navLinks.forEach(link => {
+      if (link.getAttribute('href') === currentPage) {
+        link.classList.add('active');
+      }
+    });
+    
+    loadDashboardData();
+  });
+</script>
+
+</body>
+</html>
