@@ -16,7 +16,7 @@
 
         async function loadAidData() {
             try {
-                const response = await fetch('http://127.0.0.1:5000/api/admin/aid-distribution', {
+                const response = await fetch('https://edams-api.onrender.com/api/admin/aid-distribution', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
 

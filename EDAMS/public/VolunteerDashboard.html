@@ -41,7 +41,7 @@
             const assignedCounter = document.getElementById('assignedCount');
             
             try {
-                const response = await fetch('http://127.0.0.1:5000/api/tasks', {
+                const response = await fetch('https://edams-api.onrender.com/api/tasks', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const tasks = await response.json();
@@ -80,7 +80,7 @@
         // SAVE COMPLETION TO DATABASE
         async function completeTask(id) {
             try {
-                const response = await fetch(`http://127.0.0.1:5000/api/tasks/${id}/complete`, {
+                const response = await fetch(`https://edams-api.onrender.com/api/tasks/${id}/complete`, {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}` }
                 });

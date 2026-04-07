@@ -21,7 +21,7 @@
         async function loadDashboardData() {
             try {
                 // 1. Fetch Summary Stats for the Cards
-                const summaryResp = await fetch('http://127.0.0.1:5000/api/admin/summary', {
+                const summaryResp = await fetch('https://edams-api.onrender.com/api/admin/summary', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 
@@ -51,7 +51,7 @@
             const tableBody = document.getElementById('recipientTableBody');
 
             try {
-                const response = await fetch('http://127.0.0.1:5000/admin/recipients', {
+                const response = await fetch('https://edams-api.onrender.com/admin/recipients', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const recipients = await response.json();
@@ -86,7 +86,7 @@
 
         async function updateStatus(userId, newStatus) {
             try {
-                const response = await fetch(`http://127.0.0.1:5000/admin/approve/${userId}`, {
+                const response = await fetch(`https://edams-api.onrender.com/admin/approve/${userId}`, {
                     method: 'PATCH',
                     headers: { 
                         'Authorization': `Bearer ${token}`,
