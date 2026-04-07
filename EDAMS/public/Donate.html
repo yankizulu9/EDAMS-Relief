@@ -144,7 +144,7 @@
                 <div class="tabs">
                     <div class="tab active" onclick="switchTab(this, 'story')">Story</div>
                     <div class="tab" onclick="switchTab(this, 'projects')">Projects</div>
-                    <div class="tab" onclick="switchTab(this, 'faq')">FAQ</div>
+                    <div class="tab" onclick="switchTab(sectionId, 'faq')">FAQ</div>
                 </div>
                 <div id="story" class="tab-content active">
                     <h2>The Situation</h2>
@@ -248,7 +248,6 @@
         } catch (err) { console.warn("Polling stats..."); }
     }
 
-    // Auto-update every 30 seconds
     setInterval(loadLiveStats, 30000);
 
     function setAmount(btn, amt) {
@@ -281,7 +280,10 @@
     async function confirmDonation() {
         const phone = document.getElementById('phone_number').value;
         const btn = document.getElementById('payBtn');
+        const token = localStorage.getItem('access_token'); // Get fresh token
+
         if(!phone || phone.length < 10) return alert("Enter a valid M-Pesa number.");
+        if(!token) return alert("Session expired. Please log in again.");
 
         btn.classList.add('loading');
         btn.disabled = true;
@@ -291,17 +293,26 @@
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json', 
-                    'Authorization': `Bearer ${localStorage.getItem('access_token')}` 
+                    'Authorization': `Bearer ${token}` 
                 },
-                body: JSON.stringify({ amount: currentAmount, phone_number: phone, purpose: currentPurpose })
+                body: JSON.stringify({ 
+                    amount: currentAmount, 
+                    phone_number: phone, 
+                    purpose: currentPurpose 
+                })
             });
 
             if (response.ok) {
                 alert(`STK Push sent! Verify on your phone.`);
                 closeModal();
                 loadLiveStats(); 
-            } else { alert("Payment failed. Try again."); }
-        } catch (e) { alert("Connection error."); }
+            } else { 
+                const errorData = await response.json();
+                alert(`Payment failed: ${errorData.message || "Unauthorized access"}`); 
+            }
+        } catch (e) { 
+            alert("Connection error. Ensure the backend is running."); 
+        }
         
         btn.classList.remove('loading');
         btn.disabled = false;
