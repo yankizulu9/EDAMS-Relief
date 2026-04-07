@@ -44,7 +44,6 @@
             backdrop-filter: blur(10px);
         }
 
-        /* Tabs */
         .tabs { display: flex; background: #fff; border-bottom: 1px solid #eee; }
         .tab { 
             flex: 1; padding: 18px; text-align: center; cursor: pointer; 
@@ -58,7 +57,6 @@
 
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Sidebar UI */
         .sidebar-card { padding: 35px; background: white; position: sticky; top: 20px; }
         .amount-display { font-size: 48px; font-weight: 900; text-align: center; color: var(--dark); letter-spacing: -1px; }
         
@@ -80,7 +78,6 @@
         }
         .primary-btn:hover { background: #e08200; transform: translateY(-2px); }
 
-        /* Loading Animation */
         .btn-loader {
             width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3);
             border-radius: 50%; border-top-color: #fff;
@@ -91,7 +88,6 @@
         .primary-btn.loading .btn-loader { display: block; }
         .primary-btn.loading .btn-text { opacity: 0.7; }
 
-        /* Modal styling */
         .modal-overlay { 
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
             background: rgba(0,0,0,0.85); align-items: center; justify-content: center; z-index: 2000;
@@ -99,7 +95,6 @@
         }
         .modal-content { background: white; padding: 40px; border-radius: 30px; width: 95%; max-width: 480px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
         
-        /* Purpose Selection */
         .purpose-label { font-weight: 800; font-size: 12px; color: var(--primary); margin-bottom: 15px; display: block; text-transform: uppercase; letter-spacing: 1px; }
         .purpose-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 30px; }
         
@@ -124,9 +119,6 @@
             background: #fcfcfc; text-align: center; letter-spacing: 1px;
         }
         input[type="tel"]:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(242, 140, 0, 0.1); }
-
-        ul { padding-left: 20px; margin-top: 15px; }
-        li { margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -144,7 +136,7 @@
                 <div class="tabs">
                     <div class="tab active" onclick="switchTab(this, 'story')">Story</div>
                     <div class="tab" onclick="switchTab(this, 'projects')">Projects</div>
-                    <div class="tab" onclick="switchTab(sectionId, 'faq')">FAQ</div>
+                    <div class="tab" onclick="switchTab(this, 'faq')">FAQ</div>
                 </div>
                 <div id="story" class="tab-content active">
                     <h2>The Situation</h2>
@@ -159,7 +151,7 @@
                 </div>
                 <div id="faq" class="tab-content">
                     <h2>FAQ</h2>
-                    <p><b>Is M-Pesa safe?</b><br>Yes, we use direct STK Push integration.</p>
+                    <p><b>Is M-Pesa safe?</b><br>Yes, we use direct STK Push integration via Safaricom Daraja.</p>
                 </div>
             </div>
         </div>
@@ -207,7 +199,7 @@
 
         <div class="input-group">
             <span class="purpose-label">M-Pesa Number</span>
-            <input type="tel" id="phone_number" placeholder="254 712 345 678">
+            <input type="tel" id="phone_number" placeholder="0712 345 678">
         </div>
         
         <button class="primary-btn" id="payBtn" onclick="confirmDonation()">
@@ -243,12 +235,10 @@
                 document.getElementById('liveAmount').innerText = `Ksh ${total.toLocaleString()}`;
                 document.getElementById('progressBar').style.width = percentage + "%";
                 document.getElementById('percentComplete').innerText = percentage + "% Complete";
-                document.getElementById('donationCount').innerText = `${data.active_volunteers} Donations`;
+                document.getElementById('donationCount').innerText = `${data.confirmed_transactions || 0} Donations`;
             }
         } catch (err) { console.warn("Polling stats..."); }
     }
-
-    setInterval(loadLiveStats, 30000);
 
     function setAmount(btn, amt) {
         document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('selected'));
@@ -278,11 +268,15 @@
     }
 
     async function confirmDonation() {
-        const phone = document.getElementById('phone_number').value;
+        let phone = document.getElementById('phone_number').value.replace(/\s+/g, '');
         const btn = document.getElementById('payBtn');
-        const token = localStorage.getItem('access_token'); // Get fresh token
+        const token = localStorage.getItem('access_token');
 
-        if(!phone || phone.length < 10) return alert("Enter a valid M-Pesa number.");
+        // Phone Formatting (M-Pesa requires 254...)
+        if (phone.startsWith('0')) phone = '254' + phone.substring(1);
+        if (phone.startsWith('+')) phone = phone.substring(1);
+        
+        if(!phone || phone.length < 12) return alert("Enter a valid M-Pesa number (e.g., 0712345678).");
         if(!token) return alert("Session expired. Please log in again.");
 
         btn.classList.add('loading');
@@ -302,23 +296,25 @@
                 })
             });
 
+            const data = await response.json();
+
             if (response.ok) {
-                alert(`STK Push sent! Verify on your phone.`);
+                alert(`STK Push sent to ${phone}! Verify on your phone.`);
                 closeModal();
                 loadLiveStats(); 
             } else { 
-                const errorData = await response.json();
-                alert(`Payment failed: ${errorData.message || "Unauthorized access"}`); 
+                alert(`Payment failed: ${data.message || data.error || "Unauthorized"}`); 
             }
         } catch (e) { 
-            alert("Connection error. Ensure the backend is running."); 
+            alert("Connection error. Ensure your backend is Live on Render."); 
+        } finally {
+            btn.classList.remove('loading');
+            btn.disabled = false;
         }
-        
-        btn.classList.remove('loading');
-        btn.disabled = false;
     }
 
     window.onload = loadLiveStats;
+    setInterval(loadLiveStats, 30000);
 </script>
 </body>
 </html>
