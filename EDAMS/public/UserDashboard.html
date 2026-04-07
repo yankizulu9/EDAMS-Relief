@@ -18,18 +18,38 @@
     display: flex;
     min-height: 100vh;
     background: #f0f2f5;
+    overflow-x: hidden;
   }
 
-  /* Sidebar */
+  /* --- MOBILE NAV TOGGLE --- */
+  .mobile-nav-toggle {
+    display: none;
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 1100;
+    background: #2b81e4;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+
+  /* --- SIDEBAR --- */
   .sidebar {
     width: 250px;
     background: #2b81e4;
     color: white;
     display: flex;
     flex-direction: column;
-    padding-top: 20px;
+    padding: 20px 15px;
     min-height: 100vh;
     position: fixed;
+    transition: transform 0.3s ease;
+    z-index: 1000;
   }
 
   .sidebar a {
@@ -55,11 +75,11 @@
   }
 
   .sidebar a .icon {
-    margin-right: 10px;
+    margin-right: 15px;
     font-size: 1.2rem;
   }
 
-  /* Main content */
+  /* --- MAIN CONTENT --- */
   .main {
     flex: 1;
     padding: 40px;
@@ -67,6 +87,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    transition: margin-left 0.3s ease;
   }
 
   .main h1 {
@@ -76,6 +97,7 @@
     color: #333;
     text-transform: uppercase;
     letter-spacing: 1px;
+    margin-top: 20px;
   }
 
   /* Metrics container */
@@ -126,6 +148,7 @@
     max-width: 1000px;
     width: 100%;
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    overflow-x: auto;
   }
 
   .history-container h2 {
@@ -139,6 +162,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
+    min-width: 500px;
   }
 
   th {
@@ -168,17 +192,43 @@
 
   .error { color: #e74c3c; margin-top: 12px; text-align: center; font-weight: bold; }
 
-  /* Responsive */
+  /* --- RESPONSIVE SETTINGS --- */
   @media(max-width: 768px) {
-    .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; overflow-x: auto; }
-    .main { margin-left: 0; padding: 20px; }
-    .metrics-grid { grid-template-columns: 1fr; }
+    .mobile-nav-toggle {
+        display: block; /* Show hamburger icon */
+    }
+
+    .sidebar {
+        transform: translateX(-100%); /* Hide sidebar off-screen */
+    }
+
+    .sidebar.active {
+        transform: translateX(0); /* Slide in */
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 20px;
+        padding-top: 60px; /* Space for the hamburger button */
+    }
+
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .main h1 {
+        font-size: 1.4rem;
+    }
   }
 </style>
 </head>
 <body>
 
-<div class="sidebar">
+<div class="mobile-nav-toggle" onclick="toggleSidebar()">
+    <span>&#9776;</span>
+</div>
+
+<div class="sidebar" id="sidebar">
   <a href="UserDashboard.html"><span class="icon">&#128200;</span> Dashboard</a>
   <a href="index.html"><span class="icon">&#8962;</span> Home</a>
   <a href="Donate.html"><span class="icon">&#128218;</span> Donate</a>
@@ -233,6 +283,20 @@
   const token = localStorage.getItem('access_token');
   const API_BASE = 'https://edams-api.onrender.com';
 
+  // Toggle Function for Mobile Sidebar
+  function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('active');
+  }
+
+  // Close sidebar when clicking a link on mobile
+  document.querySelectorAll('.sidebar a').forEach(link => {
+      link.addEventListener('click', () => {
+          if (window.innerWidth <= 768) {
+              document.getElementById('sidebar').classList.remove('active');
+          }
+      });
+  });
+
   // Redirect if not logged in
   if (!token) {
     window.location.href = 'login.html';
@@ -240,14 +304,13 @@
 
   async function loadDashboardData() {
     try {
-      // Fetch History from the new endpoint we added to app.py
       const response = await axios.get(`${API_BASE}/payment/history`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
       const history = response.data;
       const tableBody = document.getElementById('history-table-body');
-      tableBody.innerHTML = ''; // Clear loading
+      tableBody.innerHTML = ''; 
 
       let totalAmount = 0;
 
@@ -268,15 +331,13 @@
         });
       }
 
-      // Update Metrics
       document.getElementById('totalPaid').textContent = `ksh ${totalAmount.toLocaleString()}`;
       document.getElementById('txCount').textContent = history.length;
-      // Simple logic: say 1000 ksh helps 1 person (just for dashboard visual impact)
       document.getElementById('totalImpact').textContent = `${Math.floor(totalAmount/1000)} Lives`;
 
     } catch (err) {
       console.error('Dashboard Error:', err);
-      document.getElementById('error').textContent = 'Failed to load dashboard data. Ensure backend is running.';
+      document.getElementById('error').textContent = 'Failed to load dashboard data.';
     }
   }
 
@@ -285,7 +346,6 @@
     window.location.href = "login.html";
   }
 
-  // Sidebar active link logic
   document.addEventListener("DOMContentLoaded", () => {
     const currentPage = window.location.pathname.split("/").pop();
     const navLinks = document.querySelectorAll('.sidebar a');
